@@ -58,10 +58,12 @@ const useApi = (
 
       url: actualEndpoint,
 
-      data: actualBody,
-
       headers: requestHeaders,
     };
+
+    if (!['get', 'head'].includes(method.toLowerCase())) {
+      requestConfig.data = actualBody;
+    }
 
     const response = await apiClient.request(
       requestConfig,

@@ -30,6 +30,7 @@ const JourneyCard = ({
     hourlyData,
     hourlyWarning,
     companyId,
+    systemSettings,
     isReturnJourney = false,
     setIsReturnJourney = () => { },
     onOpenReturnModal = () => { },
@@ -712,6 +713,7 @@ const JourneyCard = ({
                     apiKey={googleApiKey}
                     selectedCompanyId={companyId}
                     oldAddresses={oldAddresses}
+                    systemSettings={systemSettings}
                     oldAddressesOnly={activeField?.field === 'oldAddress' || activeField?.field === 'dropoffOldAddress'}
                 />
 

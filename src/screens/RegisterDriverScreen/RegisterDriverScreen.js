@@ -10,6 +10,7 @@ import {
   Image,
 } from "react-native";
 
+import Config from "react-native-config";
 import LoaderKit from "react-native-loader-kit";
 import { useSelector } from "react-redux";
 import { moderateScale } from "react-native-size-matters";
@@ -25,6 +26,7 @@ import LoaderModal from "../../utils/loaderModal";
 import { EndPoints } from "../../services/EndPoints";
 import { setFormValue } from "../../utils/profileForm.utils";
 import { formatPhoneWithPlus } from "../../utils/phoneUtils";
+import queryHandler from "../../services/queries/queryHandler";
 import { openCameraOrGallery } from "../../utils/mediaPicker.utils";
 import { uploadImageToBackend } from "../../utils/imageUpload.utils";
 import { mutationHandler } from "../../services/mutations/mutationHandler";
@@ -102,6 +104,10 @@ const RegisterDriverScreen = ({ navigation, route }) => {
     profileImage: null,
     documents: emptyDocuments,
   });
+
+  const googleApiKey = Config.GOOGLE_MAPS_API_KEY;
+
+  const { data: settingData, error: settingDataError, status: settingDataStatus, isFetching: settingDataIsFetching, refetch: settingDataRefetch } = queryHandler(`${EndPoints.systemDetailsAPI}/${selectedCompanyId}`);
 
   const { mutate, isPending, reset } = mutationHandler(
     EndPoints.registerDriver,
@@ -913,6 +919,8 @@ const RegisterDriverScreen = ({ navigation, route }) => {
             </ScrollView>
 
             <LocationSearchModal
+              apiKey={googleApiKey}
+              systemSettings={settingData?.setting}
               visible={showLocationModal}
               onClose={() => setShowLocationModal(false)}
               searchText={addressSearchText}

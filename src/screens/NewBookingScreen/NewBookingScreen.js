@@ -1,6 +1,6 @@
 
 import { useEffect, useState, useRef } from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView, RefreshControl, Modal,Alert } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, RefreshControl, Modal, Alert } from "react-native";
 
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -2020,6 +2020,7 @@ const NewBookingScreen = ({ route }) => {
               onOpenReturnModal={() => setShowReturnJourneyModal(true)}
               hourlyWarning={hourlyWarning}
               oldAddresses={savedAddressSuggestions}
+              systemSettings={settingData?.setting}
             />
 
             <VehicleSelection

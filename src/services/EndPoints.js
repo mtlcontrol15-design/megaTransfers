@@ -73,4 +73,5 @@ export const EndPoints = {
   postBid: '/api/pool-jobs/add-bid',
   newBid: '/api/pool-jobs/get-driver-pool-jobs-counts',
   getCompaniesForRoleSelection:'/api/companies/public',
+  getCustomAddresses:'/api/google/custom-addresses'
 };

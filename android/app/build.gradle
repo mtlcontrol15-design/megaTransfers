@@ -6,9 +6,22 @@ project.ext.envConfigFiles = [
     debug: ".env",
     release: ".env",
 ]
+
 apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
 
 def mapboxAccessToken = project.env['MAPBOX_ACCESS_TOKEN']
+def googleMapsApiKey = project.env['GOOGLE_MAPS_API_KEY']
+
+if (!mapboxAccessToken?.trim()) {
+    throw new GradleException("MAPBOX_ACCESS_TOKEN is missing from .env")
+}
+
+if (!googleMapsApiKey?.trim()) {
+    throw new GradleException("GOOGLE_MAPS_API_KEY is missing from .env")
+}
+
+println("Mapbox Access Token Present: ${!!mapboxAccessToken?.trim()}")
+println("Google Maps API Key Present: ${!!googleMapsApiKey?.trim()}")
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -90,12 +103,10 @@ android {
         applicationId "megatransfers.com"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 27
-        versionName "1.0.27"
-        if (!mapboxAccessToken?.trim()) {
-            throw new GradleException("MAPBOX_ACCESS_TOKEN must be set in the release environment file")
-        }
-        resValue "string", "mapbox_access_token", mapboxAccessToken
+        versionCode 32
+        versionName "1.0.32"
+        resValue "string", "build_config_package", "com.megatransfers"
+    resValue "string", "mapbox_access_token", mapboxAccessToken
     }
     signingConfigs {
         debug {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 
 import { Formik } from 'formik';
+import Config from "react-native-config";
 import { useTheme } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
@@ -17,6 +18,7 @@ import { mutationHandler } from '../../services/mutations/mutationHandler';
 import CustomPhoneInput from '../../components/CustomerInfo/CustomPhoneInput';
 import LocationSearchModal from "../../components/JourneyCard/components/LocationSearchModal";
 import { dispatchIsSignedIn, dispatchRefreshToken, dispatchToken, dispatchUser } from '../../redux/slices/userSlice';
+import queryHandler from '../../services/queries/queryHandler';
 
 
 
@@ -37,10 +39,14 @@ const SignUp = ({ navigation, route }) => {
         socialAuth?.provider && socialAuth?.idToken,
     );
 
-    // console.log('=======selected role is here', selectedRole);s
+    // console.log('=======selected role is here', selectedRole);
     // console.log('========sign up colors are here',colors);
     // console.log('=======socialAuth is here', socialAuth);
     const dispatch = useDispatch();
+
+    const googleApiKey = Config.GOOGLE_MAPS_API_KEY;
+
+    const { data: settingData, error: settingDataError, status: settingDataStatus, isFetching: settingDataIsFetching, refetch: settingDataRefetch } = queryHandler(`${EndPoints.systemDetailsAPI}/${selectedCompanyId}`);
 
 
     const { mutate, isPending, reset } = mutationHandler(
@@ -212,7 +218,7 @@ const SignUp = ({ navigation, route }) => {
             };
         }
 
-        console.log('Sign Up payload:', body);
+        // console.log('Sign Up payload:', body);
 
         mutate(body);
     };
@@ -630,6 +636,7 @@ const SignUp = ({ navigation, route }) => {
                     <LoaderModal visible={isPending || isPendingSocialSignUp} />
                     <LocationSearchModal
                         visible={showLocationModal}
+                        apiKey={googleApiKey}
                         onClose={() => setShowLocationModal(false)}
                         searchText={searchText}
                         setSearchText={setSearchText}
@@ -644,6 +651,7 @@ const SignUp = ({ navigation, route }) => {
                             setSearchText(selectedAddress);
                             setShowLocationModal(false);
                         }}
+                        systemSettings={settingData?.setting}
                     />
                 </View>
             )}
