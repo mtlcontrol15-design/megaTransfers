@@ -4,17 +4,23 @@ export const formatInternationalPhone = (phone, defaultCountry = "GB") => {
     if (!phone) return "";
 
     const phoneString = String(phone).trim();
+    const normalizedPhone = phoneString.startsWith("00")
+        ? `+${phoneString.slice(2)}`
+        : phoneString;
 
     try {
         // First try as an international number
-        const internationalPhone = phoneString.startsWith("+")
-            ? phoneString
-            : `+${phoneString}`;
+        const internationalPhone = normalizedPhone.startsWith("+")
+            ? normalizedPhone
+            : `+${normalizedPhone}`;
 
         const parsedInternational =
             parsePhoneNumberFromString(internationalPhone);
 
-        if (parsedInternational?.isValid()) {
+        if (
+            parsedInternational &&
+            (normalizedPhone.startsWith("+") || parsedInternational.isValid())
+        ) {
             return parsedInternational.formatInternational();
         }
 

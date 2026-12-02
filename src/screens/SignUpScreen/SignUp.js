@@ -13,12 +13,12 @@ import toastUtils from '../../utils/Toast/toast';
 import LoaderModal from '../../utils/loaderModal';
 import { EndPoints } from '../../services/EndPoints';
 import { moderateScale } from 'react-native-size-matters';
+import queryHandler from '../../services/queries/queryHandler';
 import { validationSignUpSchema } from '../../utils/validationUtils';
 import { mutationHandler } from '../../services/mutations/mutationHandler';
 import CustomPhoneInput from '../../components/CustomerInfo/CustomPhoneInput';
 import LocationSearchModal from "../../components/JourneyCard/components/LocationSearchModal";
 import { dispatchIsSignedIn, dispatchRefreshToken, dispatchToken, dispatchUser } from '../../redux/slices/userSlice';
-import queryHandler from '../../services/queries/queryHandler';
 
 
 
@@ -49,11 +49,25 @@ const SignUp = ({ navigation, route }) => {
     const { data: settingData, error: settingDataError, status: settingDataStatus, isFetching: settingDataIsFetching, refetch: settingDataRefetch } = queryHandler(`${EndPoints.systemDetailsAPI}/${selectedCompanyId}`);
 
 
+    const { data: suggestionsData } = queryHandler(
+        `${EndPoints.getSuggestions}?companyId=${selectedCompanyId}&createdBy=${selectedCompanyId}`,
+    );
+
+
+    const savedAddressSuggestions = [
+        suggestionsData,
+        suggestionsData?.suggestions,
+        suggestionsData?.data?.suggestions,
+        suggestionsData?.data?.data,
+        suggestionsData?.data,
+    ].find(Array.isArray) || [];
+
+
     const { mutate, isPending, reset } = mutationHandler(
         EndPoints.signUp,
         null,
         (res) => {
-            // console.log('========res is here sign up', res);
+            console.log('========res is here sign up', res);
 
             reset();
 
@@ -156,6 +170,7 @@ const SignUp = ({ navigation, route }) => {
             lastName: values.lastName?.trim(),
             phoneNumber: values.phoneNumber,
             companyId: values.companyId || selectedCompanyId,
+            vatNumberEnabled: Boolean(values.vatNumberEnabled),
         };
 
         if (isSocialSignUp) {
@@ -170,8 +185,8 @@ const SignUp = ({ navigation, route }) => {
             if (selectedRole === 'corporate') {
                 socialBody = {
                     ...socialBaseBody,
-                    companyname: values.company?.trim(),
-                    vatnumber: values.vatNumber?.trim(),
+                    companyName: values.company?.trim(),
+                    vatnumber: values.vatNumberEnabled ? values.vatNumber?.trim() : '',
                     postcode: values.postCode?.trim(),
                     homeAddress: values.address?.trim(),
                 };
@@ -185,7 +200,7 @@ const SignUp = ({ navigation, route }) => {
                 };
             }
 
-            console.log('Social signup body:', socialBody);
+            // console.log('Social signup body:', socialBody);
 
             mutateSocialSignUp(socialBody);
             return;
@@ -202,8 +217,8 @@ const SignUp = ({ navigation, route }) => {
         if (selectedRole === 'corporate') {
             body = {
                 ...emailBaseBody,
-                companyname: values.company?.trim(),
-                vatnumber: values.vatNumber?.trim(),
+                companyName: values.company?.trim(),
+                vatnumber: values.vatNumberEnabled ? values.vatNumber?.trim() : '',
                 phone: values.phoneNumber,
                 homeAddress: values.address?.trim(),
                 postcode: values.postCode?.trim(),
@@ -218,7 +233,7 @@ const SignUp = ({ navigation, route }) => {
             };
         }
 
-        // console.log('Sign Up payload:', body);
+        console.log('Sign Up payload:', body);
 
         mutate(body);
     };
@@ -234,6 +249,7 @@ const SignUp = ({ navigation, route }) => {
         firstName: socialAuth?.firstName || socialProfile?.firstName || '',
         lastName: socialAuth?.lastName || socialProfile?.lastName || socialProfile?.fullName || '',
         vatNumber: '',
+        vatNumberEnabled: false,
         postCode: '',
         emailAddress:
             socialAuth?.emailAddress ||
@@ -371,11 +387,31 @@ const SignUp = ({ navigation, route }) => {
                             {selectedRole === 'corporate' && (
                                 <View style={styles.rowGroup}>
                                     <View style={[styles.halfInputGroup, { marginRight: 12 }]}>
-                                        <Text style={styles.label}>VAT Number</Text>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <Text style={[styles.label, { marginBottom: 0 }]}>VAT Number</Text>
+                                            <TouchableOpacity
+                                                onPress={() => {
+                                                    const enabled = !values.vatNumberEnabled;
+                                                    setFieldValue('vatNumberEnabled', enabled);
+                                                    if (!enabled) {
+                                                        setFieldValue('vatNumber', '');
+                                                        setActiveField('');
+                                                    }
+                                                }}
+                                                accessibilityRole="checkbox"
+                                                accessibilityState={{ checked: values.vatNumberEnabled }}
+                                                accessibilityLabel="Enable VAT number"
+                                            >
+                                                {values.vatNumberEnabled
+                                                    ? <Icons.CheckSquare size={20} color={colors.primary} />
+                                                    : <Icons.Square size={20} color={colors.lightText} />}
+                                            </TouchableOpacity>
+                                        </View>
                                         <View
                                             style={[
                                                 styles.inputWrapper,
-                                                activeField === 'vatNumber' && styles.inputWrapperActive,
+                                                values.vatNumberEnabled && activeField === 'vatNumber' && styles.inputWrapperActive,
+                                                !values.vatNumberEnabled && { opacity: 0.5 },
                                             ]}
                                         >
                                             <TextInput
@@ -385,18 +421,11 @@ const SignUp = ({ navigation, route }) => {
                                                 placeholderTextColor={colors.lightText}
                                                 value={values.vatNumber}
                                                 onChangeText={handleChange('vatNumber')}
-                                                onBlur={() => {
-                                                    handleBlur('vatNumber');
-                                                    setFieldTouched('vatNumber');
-                                                    setActiveField('');
-                                                }}
+                                                onBlur={() => setActiveField('')}
                                                 onFocus={() => setActiveField('vatNumber')}
-                                                autoCapitalize="characters"
+                                                editable={values.vatNumberEnabled}
                                             />
                                         </View>
-                                        {touched.vatNumber && errors.vatNumber && (
-                                            <Text style={styles.errorText}>{errors.vatNumber}</Text>
-                                        )}
                                     </View>
 
                                     <View style={styles.halfInputGroup}>
@@ -637,6 +666,7 @@ const SignUp = ({ navigation, route }) => {
                     <LocationSearchModal
                         visible={showLocationModal}
                         apiKey={googleApiKey}
+                        oldAddresses={savedAddressSuggestions}
                         onClose={() => setShowLocationModal(false)}
                         searchText={searchText}
                         setSearchText={setSearchText}

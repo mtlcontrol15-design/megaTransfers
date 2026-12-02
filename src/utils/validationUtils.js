@@ -76,16 +76,6 @@ export const validationSignUpSchema = Yup.object({
     // .matches(/^[A-Za-z]+(?: [A-Za-z]+)*$/, 'Last name must contain letters only')
     .required('Last name is required'),
 
-  vatNumber: Yup.string().when('role', {
-    is: 'corporate',
-    then: schema =>
-      schema
-        .trim()
-        .max(10, 'VAT number must be at most 10 characters')
-        .required('VAT number is required'),
-    otherwise: schema => schema.notRequired(),
-  }),
-
   emailAddress: Yup.string()
     .max(50, 'Email must be at most 50 characters')
     .matches(/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,6}$/, 'Enter a valid email address')
