@@ -12,13 +12,14 @@ apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.grad
 def mapboxAccessToken = project.env['MAPBOX_ACCESS_TOKEN']
 def googleMapsApiKey = project.env['GOOGLE_MAPS_API_KEY']
 
-if (!mapboxAccessToken?.trim()) {
-    throw new GradleException("MAPBOX_ACCESS_TOKEN is missing from .env")
+def requireConfiguredEnvValue = { name, value ->
+    if (!value?.trim() || value.trim().toUpperCase().contains("YOUR_")) {
+        throw new GradleException("${name} is missing or still a placeholder in the selected env file")
+    }
 }
 
-if (!googleMapsApiKey?.trim()) {
-    throw new GradleException("GOOGLE_MAPS_API_KEY is missing from .env")
-}
+requireConfiguredEnvValue("MAPBOX_ACCESS_TOKEN", mapboxAccessToken)
+requireConfiguredEnvValue("GOOGLE_MAPS_API_KEY", googleMapsApiKey)
 
 println("Mapbox Access Token Present: ${!!mapboxAccessToken?.trim()}")
 println("Google Maps API Key Present: ${!!googleMapsApiKey?.trim()}")
@@ -78,7 +79,7 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -103,8 +104,8 @@ android {
         applicationId "megatransfers.com"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 33
-        versionName "1.0.33"
+        versionCode 35
+        versionName "1.0.35"
         resValue "string", "build_config_package", "com.megatransfers"
     resValue "string", "mapbox_access_token", mapboxAccessToken
     }
@@ -133,6 +134,7 @@ android {
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
